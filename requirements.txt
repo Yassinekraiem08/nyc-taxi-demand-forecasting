@@ -4,5 +4,7 @@ scikit-learn
 xgboost
 matplotlib
 pyarrow
+duckdb
+scipy
 pytest
 ruff
