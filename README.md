@@ -13,7 +13,19 @@ python -m pip install -r requirements.txt
 python -m pytest -q
 ```
 
-Data: [NYC TLC trip records and taxi zones](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page). Keep raw and processed data in data/ locally; never commit datasets or credentials.
+## Official data source
+
+The professor specifies [NYC TLC Trip Record Data](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) as the primary source. Use its published monthly Parquet files, data dictionaries and geographic resources.
+
+Proposed pilot downloads (January 2023):
+- [Yellow taxi Parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-01.parquet)
+- [High-volume for-hire vehicle Parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/fhvhv_tripdata_2023-01.parquet)
+- [Taxi zone lookup CSV](https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv)
+- [Taxi zone geometry archive](https://d37ci6vzurychx.cloudfront.net/misc/taxi_zones.zip)
+
+The TLC listing includes all months of 2023 and 2024 for both services. Pilot with yellow taxi, then expand to cross-service experiments. Record source URLs, months, schema, row counts and validation results when downloading. TLC does not guarantee accuracy or completeness; audit raw records. External weather must be obtained separately. These are official listed download URLs; files have not yet been downloaded or inspected.
+
+Keep raw and processed data in data/ locally; never commit datasets or credentials.
 
 ## Structure
 - src/: ingestion, features, models, evaluation and optional optimization
