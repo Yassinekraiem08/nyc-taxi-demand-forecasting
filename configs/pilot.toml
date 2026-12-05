@@ -1,0 +1,3 @@
+assets = ["TSLA", "NVDA", "AMZN"]
+horizons_minutes = [15]
+timezone = "America/New_York"
