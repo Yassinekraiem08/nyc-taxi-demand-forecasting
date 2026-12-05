@@ -4,6 +4,14 @@ The OverFitters
 
 Predict next-hour pickups by NYC taxi zone using historical trip records. Core scope: forecasting. Proposed extensions: vehicle repositioning (B) and simulation/visualization (C), subject to team agreement.
 
+## Team
+
+- Yassine Kraiem (yk3214)
+- Yaser Albaker (ya2616)
+- Jeanne MacGregor (jm6290)
+- Stephen Igbinosa (si2350)
+- Derin Ercelebi (de2519)
+
 ## Setup
 Python 3.11 or newer.
 ```bash
