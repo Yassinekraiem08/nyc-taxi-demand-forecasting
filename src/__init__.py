@@ -1,1 +1,1 @@
-"""Intraday volatility forecasting package."""
+"""NYC taxi demand forecasting package."""
