@@ -1,6 +1,6 @@
 # Intraday Volatility Forecasting
 
-The OverFitters | Columbia University | IEOR 4525 | Fall 2026
+The OverFitters
 
 Forecast short-horizon realized volatility across 17 assets using minute-level trade and quote data. Compare historical volatility, Ridge, Lasso and XGBoost at 5, 15 and 30 minute horizons.
 
