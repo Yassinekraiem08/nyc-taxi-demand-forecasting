@@ -1,0 +1,38 @@
+{
+  "raw": "fhvhv_tripdata_2023-01.parquet",
+  "panel": "panel_2023-01_2023-12(2).parquet",
+  "raw_rows": 18479031,
+  "period": "[2023-01-01 06:00, 2023-02-01 00:00)",
+  "rows": 194094,
+  "abs_tolerance": 1e-07,
+  "completion_at_origin": {
+    "raw_selected": 18467159,
+    "hour_average_minutes": 194094,
+    "hour_average_speed": 194094,
+    "both_hour_averages": 194094,
+    "minutes_matches": 10965,
+    "both_ratio_of_sums": 8328,
+    "both_mean_of_speeds": 10964,
+    "both_missing_matched": 6540
+  },
+  "completion_at_destination": {
+    "raw_selected": 17746928,
+    "hour_average_minutes": 4616,
+    "hour_average_speed": 4613,
+    "both_hour_averages": 4613,
+    "minutes_matches": 4616,
+    "both_ratio_of_sums": 4612,
+    "both_mean_of_speeds": 4613,
+    "both_missing_matched": 4598
+  },
+  "pickup_at_origin": {
+    "raw_selected": 18472248,
+    "hour_average_minutes": 9531,
+    "hour_average_speed": 9526,
+    "both_hour_averages": 9526,
+    "minutes_matches": 9040,
+    "both_ratio_of_sums": 7713,
+    "both_mean_of_speeds": 9038,
+    "both_missing_matched": 6358
+  }
+}

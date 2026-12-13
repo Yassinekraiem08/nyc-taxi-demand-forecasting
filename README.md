@@ -4,6 +4,12 @@ The OverFitters
 
 Predict next-hour pickups by NYC taxi zone using historical trip records. Core scope: forecasting. Proposed extensions: vehicle repositioning (B) and simulation/visualization (C), subject to team agreement.
 
+## 2023 validation
+
+The [tree experiments and reproduction steps](docs/section3.md) cover five chronological folds and 965,473 yellow taxi zone-hours. The [comparison](docs/section3-comparison.png) includes the four Section 2 forecasts and both trees. The tree results are for validation. The 2024 tree test is pending.
+
+For integration, [Section 3 forecasts](results/section3/demand_validation.parquet) contain predicted **pickup counts**. [Section 2 forecasts](results/predictions_validation.parquet) contain **log1p** forecasts. Join on `zone`, `hour` and `fold` for yellow taxis.
+
 ## Team
 
 - Yassine Kraiem (yk3214)
@@ -31,7 +37,7 @@ Proposed pilot downloads (January 2023):
 - [Taxi zone lookup CSV](https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv)
 - [Taxi zone geometry archive](https://d37ci6vzurychx.cloudfront.net/misc/taxi_zones.zip)
 
-The TLC listing includes all months of 2023 and 2024 for both services. Pilot with yellow taxi, then expand to cross-service experiments. Record source URLs, months, schema, row counts and validation results when downloading. TLC does not guarantee accuracy or completeness; audit raw records. External weather must be obtained separately. These are official listed download URLs; files have not yet been downloaded or inspected.
+The TLC listing includes all months of 2023 and 2024 for both services. Pilot with yellow taxi, then expand to cross-service experiments. Record source URLs, months, schema, row counts and validation results when downloading. TLC does not guarantee accuracy or completeness; audit raw records. External weather must be obtained separately. The Section 3 checks cover January trip features and September yellow pickup counts.
 
 Keep raw and processed data in data/ locally; never commit datasets or credentials.
 
@@ -48,6 +54,4 @@ Start with a proposed one-month yellow taxi pilot. Aggregate pickups by service,
 ## Collaboration
 [Notion project hub](https://app.notion.com/p/42d8c088d7808187bf50d98c5acd5ff2)
 
-Use feature branches and PRs into main; link the Notion task, request review and merge after checks pass. Professor discussion: December 14, 2026. Scope extensions and task owners are pending team agreement.
-
-Starter scaffold only; no datasets or trained models yet.
+Use feature branches and PRs into main; link the Notion task, request review and merge after checks pass. Project review is scheduled for December 14, 2026.
