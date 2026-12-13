@@ -1,0 +1,47 @@
+{
+  "stage": "2023 validation only",
+  "target": "yellow",
+  "seed": 4525,
+  "train_sha256": "f294c9de0e1449f5bede78932ba4010085a3017d769ed3acd0a4eb1c32ae6ee9",
+  "rule": "Lowest equal-month log MAE at the intended training budget",
+  "full_comparison": "xgb_n_estimators_260",
+  "models": {
+    "rf": {
+      "candidate": "rf_max_depth_14",
+      "train_rows": 100000,
+      "model": "rf",
+      "features": "combined",
+      "parameter": "max_depth",
+      "value": 14,
+      "settings": {
+        "n_estimators": 72,
+        "max_depth": 14,
+        "min_samples_leaf": 3,
+        "max_features": 0.3
+      }
+    },
+    "xgb": {
+      "candidate": "xgb_n_estimators_260",
+      "train_rows": "full",
+      "model": "xgb",
+      "features": "yellow_fhvhv",
+      "parameter": "n_estimators",
+      "value": 260,
+      "settings": {
+        "n_estimators": 260,
+        "max_depth": 8,
+        "learning_rate": 0.065,
+        "min_child_weight": 25,
+        "subsample": 0.9,
+        "colsample_bytree": 0.75,
+        "reg_alpha": 0.05,
+        "reg_lambda": 5
+      }
+    }
+  },
+  "files": {
+    "screen_folds.csv": "235eb7320f74ed562b49f11cb384ec3d83b82cabb7051c050ec7702143dd4e7c",
+    "budget_folds.csv": "c8b47a0f010f909405ffe22c8f65077c495b0b7d8d9ee33e5716f9f3fec20563",
+    "demand_validation.parquet": "e0afa2b61f0e40234979976c3cca288dff0c4970686d36bfb591de9b776d0436"
+  }
+}

@@ -1,6 +1,6 @@
 # Section 3 · Next-hour yellow taxi forecasts
 
-**2023 validation complete.** These results cover 965,473 zone-hours across 263 zones. The 2024 tree test is pending. [Read the validation brief](section3-validation.pdf) or [inspect the six-model table](../results/section3/model_comparison.csv).
+**Initial 2023 comparison.** See the [follow-up study](section3-study.md) for the reverse forecast, single-parameter comparisons and updated validation forecasts. These results cover 965,473 zone-hours across 263 zones. The 2024 tree test is pending. [Read the validation brief](section3-validation.pdf) or [inspect the six-model table](../results/section3/model_comparison.csv).
 
 ![Five-month comparison of six models and hourly tree errors](section3-comparison.png)
 
@@ -8,12 +8,12 @@
 
 - Full-window XGBoost with yellow and high-volume FHV history achieved 0.19048 mean log MAE and 2.522 pickup MAE. The weekly baseline averaged 4.244 pickups of error. Comparing the two averages gives a 40.6% reduction.
 - Random Forest trained on 100,000 past rows per fold with all services achieved 0.19844 and 2.742 respectively. The two leading models used different training budgets. See the [matched 100,000-row comparisons](../results/section3/summary.csv) for a fairer comparison of algorithms.
-- FHV history improved XGBoost count MAE in four months. Across all five months it changed MAE by only −0.0006 pickups versus yellow-only history. September offset most gains. This experiment predicts yellow trips only. The reverse direction remains open.
+- FHV history improved XGBoost count MAE in four months. Across all five months it changed MAE by only −0.0006 pickups versus yellow-only history. September offset most gains. This experiment predicts yellow trips only. The follow-up study covers the reverse direction.
 - Busy hours had a mean signed XGBoost error of −2.28 pickups per zone. Busy means the realized citywide count reached the training window’s 95th percentile. Realized demand and busy flags are used only for retrospective analysis. See [subgroups](../results/section3/subgroups.csv).
 
 ## Using the forecasts
 
-[Download predicted pickup counts](../results/section3/demand_validation.parquet) for operations development. The two forecast columns are **already in pickups**, in float32. No labels or busy flags are included. Each row has service, zone, forecast_origin, hour, fold, rf_pickups and xgb_pickups. The target interval starts at `hour` and lasts one hour. The forecast is issued at that boundary using only preceding observations. Times use New York local wall time. Include zero-demand zones.
+[Download the initial predicted pickup counts](../results/section3/demand_validation.parquet) to reproduce this comparison. Use the [updated forecasts](../results/study/demand_validation.parquet) for new operations work. The two forecast columns are **already in pickups**, in float32. No labels or busy flags are included. Each row has service, zone, forecast_origin, hour, fold, rf_pickups and xgb_pickups. The target interval starts at `hour` and lasts one hour. The forecast is issued at that boundary using only preceding observations. Times use New York local wall time. Include zero-demand zones.
 
 ```python
 import numpy as np
@@ -35,7 +35,7 @@ Use `xgb_pickups` or `rf_pickups` for simulated deployment. Keep observed outcom
 
 1. Train January through June 2023 and validate July. Expand training by one month at a time through October and score November. Retain DST anomalies during training to match Section 2. Exclude the repeated hour on November 5 from scoring. December belongs to the later refit.
 2. Predict log(1 + pickups). Clip negative log forecasts to zero and invert with `expm1` without rounding. This point estimate can underpredict counts when uncertainty is high.
-3. Rank complete candidates in each family by the equally weighted mean of the five monthly log MAEs. Every eligible zone-hour receives equal weight within a month. [Recommended configurations](../results/section3/recommendation.json) are validation choices. They have not been frozen for a test run.
+3. Rank complete candidates in each family by the equally weighted mean of the five monthly log MAEs. Every eligible zone-hour receives equal weight within a month. [Recommended configurations](../results/section3/recommendation.json) are validation choices. These refer to the original grid only. The follow-up settings remain provisional.
 4. Report MAE and RMSE on both scales. The project’s MASE uses MAE divided by the same-row seasonal forecast MAE on each scale, averaged across months. This differs from textbook training-denominator MASE and from the ratio of two five-month averages. Subgroups and sensitivity checks pool rows and leave undefined ratios blank.
 
 Section 2 provides the shared folds, seasonal naive and historical mean baselines, plus yellow-only linear and Lasso results from [PR #7](https://github.com/Yassinekraiem08/nyc-taxi-demand-forecasting/pull/7). Seasonal naive repeats the same zone-hour one week earlier. Historical mean averages log demand by zone, weekday and hour. All four Section 2 forecasts were independently rerun on the five 2023 folds at their chosen settings. The maximum absolute difference from the published scores was below 1e-9.

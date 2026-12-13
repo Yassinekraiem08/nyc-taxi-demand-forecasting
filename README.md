@@ -6,9 +6,9 @@ Predict next-hour pickups by NYC taxi zone using historical trip records. Core s
 
 ## 2023 validation
 
-The [tree experiments and reproduction steps](docs/section3.md) cover five chronological folds and 965,473 yellow taxi zone-hours. The [comparison](docs/section3-comparison.png) includes the four Section 2 forecasts and both trees. The tree results are for validation. The 2024 tree test is pending.
+The [updated tree study](docs/section3-study.md) covers both directions of cross-service prediction, one-parameter comparisons and the current 2023 model recommendations. The [initial tree experiments and reproduction steps](docs/section3.md) cover five chronological folds and 965,473 yellow taxi zone-hours. The [comparison](docs/section3-comparison.png) includes the four Section 2 forecasts and both trees. The tree results are for validation. The 2024 tree test is pending.
 
-For integration, [Section 3 forecasts](results/section3/demand_validation.parquet) contain predicted **pickup counts**. [Section 2 forecasts](results/predictions_validation.parquet) contain **log1p** forecasts. Join on `zone`, `hour` and `fold` for yellow taxis.
+For integration, [Section 3 forecasts](results/study/demand_validation.parquet) contain predicted **pickup counts**. [Section 2 forecasts](results/predictions_validation.parquet) contain **log1p** forecasts. Join on `zone`, `hour` and `fold` for yellow taxis.
 
 ## Team
 
