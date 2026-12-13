@@ -4,9 +4,15 @@ The OverFitters
 
 Predict next-hour pickups by NYC taxi zone using historical trip records. Core scope: forecasting. Proposed extensions: vehicle repositioning (B) and simulation/visualization (C), subject to team agreement.
 
+## 2024 yellow taxi test
+
+[Section 3 results and reproduction](docs/section3-final.md) cover 2,309,666 eligible zone-hours. XGBoost averaged 2.736 pickups of absolute error, 37.0% below the weekly baseline. It underpredicted busy hours by 2.254 pickups per zone on average.
+
+For Section 5, read the four quarters together with `pd.read_parquet("results/final/demand_test")`. The [test forecasts](results/final/demand_test/) are in pickup counts. Use `zone` and `hour` to join yellow taxi rows with the [Section 2 log forecasts](results/predictions_test.parquet).
+
 ## 2023 validation
 
-The [updated tree study](docs/section3-study.md) covers both directions of cross-service prediction, one-parameter comparisons and the current 2023 model recommendations. The [initial tree experiments and reproduction steps](docs/section3.md) cover five chronological folds and 965,473 yellow taxi zone-hours. The [comparison](docs/section3-comparison.png) includes the four Section 2 forecasts and both trees. The tree results are for validation. The 2024 tree test is pending.
+The [updated tree study](docs/section3-study.md) covers both directions of cross-service prediction, one-parameter comparisons and the selected settings. The [initial tree experiments and reproduction steps](docs/section3.md) cover five chronological folds and 965,473 yellow taxi zone-hours. The [comparison](docs/section3-comparison.png) includes the four Section 2 forecasts and both trees.
 
 For integration, [Section 3 forecasts](results/study/demand_validation.parquet) contain predicted **pickup counts**. [Section 2 forecasts](results/predictions_validation.parquet) contain **log1p** forecasts. Join on `zone`, `hour` and `fold` for yellow taxis.
 

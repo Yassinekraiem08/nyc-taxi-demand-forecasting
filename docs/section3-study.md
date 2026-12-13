@@ -1,6 +1,6 @@
 # Section 3 · Cross-service forecasting and tuning
 
-The [initial comparison](section3.md) selected two tree models for yellow taxi demand. We kept the same corrected 2023 input and the same five monthly validation windows. Each month receives equal weight. The later 2024 tree evaluation remains pending.
+The [initial comparison](section3.md) selected two tree models for yellow taxi demand. We kept the same corrected 2023 input and the same five monthly validation windows. Each month receives equal weight. The [2024 test](section3-final.md) used the selected settings below.
 
 ## Does adding a second service help?
 
@@ -40,11 +40,11 @@ The first study changed several settings together. This follow-up varies one at 
 
 [Experiment plan](../results/study/provenance/protocol.json) · [Sampled settings](../results/study/screen_summary.csv) · [Training-budget comparison](../results/study/budget_summary.csv) · [Proposed settings](../results/study/recommended.json) · [Subgroups](../results/study/selected_subgroups.csv)
 
-The settings above are recommendations for the yellow taxi target. The original `src.tree_selection --freeze` command covers the initial candidates only. Record the updated settings separately before scoring 2024.
+The settings above are recommendations for the yellow taxi target. The original `src.tree_selection --freeze` command covers the initial candidates only. We recorded the [updated settings](../configs/section3_frozen.json) separately before scoring 2024.
 
 ## Forecasts for operations
 
-The [updated 2023 export](../results/study/demand_validation.parquet) contains **yellow taxi forecasts in pickup counts**. Use `rf_pickups` and `xgb_pickups` directly, without exponentiating them again. Both columns are float32. Service, zone, hour, forecast origin and fold identify each row. The forecast origin is the start of the next one-hour target interval. The original export remains available to reproduce the initial results. Use one export per comparison. A final 2024 operations handoff will require the frozen models.
+The [updated 2023 export](../results/study/demand_validation.parquet) contains **yellow taxi forecasts in pickup counts**. Use `rf_pickups` and `xgb_pickups` directly, without exponentiating them again. Both columns are float32. Service, zone, hour, forecast origin and fold identify each row. The forecast origin is the start of the next one-hour target interval. The original export remains available to reproduce the initial results. Use one export per comparison. The [2024 export](../results/final/demand_test/) omits the validation fold.
 
 ## Reproduction
 
