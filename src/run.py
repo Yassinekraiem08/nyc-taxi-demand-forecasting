@@ -3,6 +3,7 @@
     python -m src.run validate   five expanding folds on 2023; fixes every choice
     python -m src.run test       refit on all of 2023 with those choices; score 2024 once
     python -m src.run monthly    refit before each 2024 month; reported apart from the test
+    python -m src.run predict    per-row forecasts on the folds and on 2024, at those choices
 
 The two panel files are read from the folder named by TAXI_PANEL_DIR. Tables and
 plots go to results/.
@@ -212,6 +213,57 @@ def monthly():
     plot_monthly(table)
 
 
+# ---- per-row predictions -----------------------------------------------------------
+
+EXPORTED = ["seasonal_naive", "historical_mean", "linear", "lasso"]
+
+
+def forecasts(train, evr, choice, path):
+    """Log-scale forecasts for the rows evr, with the yellow-only linear regression and
+    Lasso at the settings in choice. path=True takes the Lasso from the full alpha path,
+    as the folds were scored."""
+    out = {"seasonal_naive": seasonal_naive(evr),
+           "historical_mean": historical_mean(train, evr)}
+    fits = {}
+    for r in choice[choice.feature_set == "yellow_only"].itertuples():
+        if r.count_transform not in fits:
+            fits[r.count_transform] = fit(train, "yellow_only", r.count_transform)
+        lf = fits[r.count_transform]
+        if r.model == "linear_regression":
+            out["linear"] = lf.predict(evr, lf.ols())
+        else:
+            b = lf.lasso(ALPHAS)[:, np.isclose(ALPHAS, r.alpha)] if path else lf.lasso([r.alpha])
+            out["lasso"] = lf.predict(evr, b[:, 0])
+    return out
+
+
+def table(evr, preds, **key):
+    out = pd.DataFrame({"zone": evr.zone.to_numpy(), "hour": evr.hour.to_numpy(), **key,
+                        "y": evr.y.to_numpy(np.float32), "pickups": evr.pickups.to_numpy()})
+    for m in EXPORTED:
+        out[m] = preds[m].astype(np.float32)
+    return out
+
+
+def predict():
+    """Per-row forecasts for joining with other models: out of fold on the five folds,
+    and from the fit on all of 2023 for the 2024 test rows."""
+    if not (RESULTS / "selection.csv").is_file():
+        sys.exit("run validate first: predictions use the choices fixed on the folds")
+    choice = pd.read_csv(RESULTS / "selection.csv")
+    train = panel(TRAIN_FILE)
+    parts = []
+    for name, tr, evr in folds(train):
+        parts.append(table(evr, forecasts(tr, evr, choice, path=True), fold=name))
+        print(f"{name}: {len(evr):,} rows", flush=True)
+    pd.concat(parts, ignore_index=True).to_parquet(
+        RESULTS / "predictions_validation.parquet", index=False)
+    evr, _ = drop_dst(panel(TEST_FILE))
+    table(evr, forecasts(train, evr, choice, path=False)).to_parquet(
+        RESULTS / "predictions_test.parquet", index=False)
+    print(f"test: {len(evr):,} rows", flush=True)
+
+
 # ---- plots -------------------------------------------------------------------------
 
 def plot_alpha(means, choice, summary):
@@ -290,8 +342,8 @@ def plot_monthly(table):
 
 
 if __name__ == "__main__":
-    stages = {"validate": validate, "test": test, "monthly": monthly}
+    stages = {"validate": validate, "test": test, "monthly": monthly, "predict": predict}
     if len(sys.argv) != 2 or sys.argv[1] not in stages:
-        sys.exit("usage: python -m src.run validate|test|monthly")
+        sys.exit("usage: python -m src.run validate|test|monthly|predict")
     (RESULTS / "plots").mkdir(parents=True, exist_ok=True)
     stages[sys.argv[1]]()
