@@ -1,0 +1,20 @@
+{
+  "reconstructed_zone_hours": 194094,
+  "old_matches_unfinished": 3201,
+  "old_zones": 201,
+  "remaining_same_pairs": 0,
+  "cleaned_raw": 2978679,
+  "pickups_mismatch": 0,
+  "old_duration_trip_mismatch": 52786,
+  "old_duration_hour_mismatch": 0,
+  "old_duration_nonempty": 89858,
+  "old_speed_trip_mismatch": 52791,
+  "old_speed_hour_mismatch": 0,
+  "old_speed_nonempty": 89858,
+  "new_duration_trip_mismatch": 52875,
+  "new_duration_hour_mismatch": 0,
+  "new_duration_nonempty": 89782,
+  "new_speed_trip_mismatch": 52878,
+  "new_speed_hour_mismatch": 0,
+  "new_speed_nonempty": 89782
+}

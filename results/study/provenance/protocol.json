@@ -1,0 +1,229 @@
+{
+  "main_metric": "mean of five monthly log MAEs",
+  "seed": 4525,
+  "xgb": "Fit the best non-base setting from the matched 100k study on all five expanding windows. Compare with original full B, same yellow + high-volume FHV features. Retain lowest mean log MAE. Never extrapolate the sample rank.",
+  "rf": "The intended RF budget is 100k rows. Rank all five matched settings at that budget against B on the combined features.",
+  "other_controls": "Do not combine independently selected changes. No tree holdout scoring. Scores on the same months are exploratory.",
+  "model_settings": {
+    "xgb_base": {
+      "model": "xgb",
+      "features": "yellow_fhvhv",
+      "parameter": "base",
+      "value": null,
+      "settings": {
+        "n_estimators": 180,
+        "max_depth": 8,
+        "learning_rate": 0.065,
+        "min_child_weight": 25,
+        "subsample": 0.9,
+        "colsample_bytree": 0.75,
+        "reg_alpha": 0.05,
+        "reg_lambda": 5
+      }
+    },
+    "xgb_n_estimators_100": {
+      "model": "xgb",
+      "features": "yellow_fhvhv",
+      "parameter": "n_estimators",
+      "value": 100,
+      "settings": {
+        "n_estimators": 100,
+        "max_depth": 8,
+        "learning_rate": 0.065,
+        "min_child_weight": 25,
+        "subsample": 0.9,
+        "colsample_bytree": 0.75,
+        "reg_alpha": 0.05,
+        "reg_lambda": 5
+      }
+    },
+    "xgb_max_depth_6": {
+      "model": "xgb",
+      "features": "yellow_fhvhv",
+      "parameter": "max_depth",
+      "value": 6,
+      "settings": {
+        "n_estimators": 180,
+        "max_depth": 6,
+        "learning_rate": 0.065,
+        "min_child_weight": 25,
+        "subsample": 0.9,
+        "colsample_bytree": 0.75,
+        "reg_alpha": 0.05,
+        "reg_lambda": 5
+      }
+    },
+    "xgb_learning_rate_0.1": {
+      "model": "xgb",
+      "features": "yellow_fhvhv",
+      "parameter": "learning_rate",
+      "value": 0.1,
+      "settings": {
+        "n_estimators": 180,
+        "max_depth": 8,
+        "learning_rate": 0.1,
+        "min_child_weight": 25,
+        "subsample": 0.9,
+        "colsample_bytree": 0.75,
+        "reg_alpha": 0.05,
+        "reg_lambda": 5
+      }
+    },
+    "xgb_min_child_weight_10": {
+      "model": "xgb",
+      "features": "yellow_fhvhv",
+      "parameter": "min_child_weight",
+      "value": 10,
+      "settings": {
+        "n_estimators": 180,
+        "max_depth": 8,
+        "learning_rate": 0.065,
+        "min_child_weight": 10,
+        "subsample": 0.9,
+        "colsample_bytree": 0.75,
+        "reg_alpha": 0.05,
+        "reg_lambda": 5
+      }
+    },
+    "xgb_subsample_0.85": {
+      "model": "xgb",
+      "features": "yellow_fhvhv",
+      "parameter": "subsample",
+      "value": 0.85,
+      "settings": {
+        "n_estimators": 180,
+        "max_depth": 8,
+        "learning_rate": 0.065,
+        "min_child_weight": 25,
+        "subsample": 0.85,
+        "colsample_bytree": 0.75,
+        "reg_alpha": 0.05,
+        "reg_lambda": 5
+      }
+    },
+    "xgb_colsample_bytree_0.85": {
+      "model": "xgb",
+      "features": "yellow_fhvhv",
+      "parameter": "colsample_bytree",
+      "value": 0.85,
+      "settings": {
+        "n_estimators": 180,
+        "max_depth": 8,
+        "learning_rate": 0.065,
+        "min_child_weight": 25,
+        "subsample": 0.9,
+        "colsample_bytree": 0.85,
+        "reg_alpha": 0.05,
+        "reg_lambda": 5
+      }
+    },
+    "xgb_reg_alpha_0": {
+      "model": "xgb",
+      "features": "yellow_fhvhv",
+      "parameter": "reg_alpha",
+      "value": 0,
+      "settings": {
+        "n_estimators": 180,
+        "max_depth": 8,
+        "learning_rate": 0.065,
+        "min_child_weight": 25,
+        "subsample": 0.9,
+        "colsample_bytree": 0.75,
+        "reg_alpha": 0,
+        "reg_lambda": 5
+      }
+    },
+    "xgb_reg_lambda_1": {
+      "model": "xgb",
+      "features": "yellow_fhvhv",
+      "parameter": "reg_lambda",
+      "value": 1,
+      "settings": {
+        "n_estimators": 180,
+        "max_depth": 8,
+        "learning_rate": 0.065,
+        "min_child_weight": 25,
+        "subsample": 0.9,
+        "colsample_bytree": 0.75,
+        "reg_alpha": 0.05,
+        "reg_lambda": 1
+      }
+    },
+    "xgb_n_estimators_260": {
+      "model": "xgb",
+      "features": "yellow_fhvhv",
+      "parameter": "n_estimators",
+      "value": 260,
+      "settings": {
+        "n_estimators": 260,
+        "max_depth": 8,
+        "learning_rate": 0.065,
+        "min_child_weight": 25,
+        "subsample": 0.9,
+        "colsample_bytree": 0.75,
+        "reg_alpha": 0.05,
+        "reg_lambda": 5
+      }
+    },
+    "rf_base": {
+      "model": "rf",
+      "features": "combined",
+      "parameter": "base",
+      "value": null,
+      "settings": {
+        "n_estimators": 72,
+        "max_depth": 19,
+        "min_samples_leaf": 3,
+        "max_features": 0.3
+      }
+    },
+    "rf_n_estimators_40": {
+      "model": "rf",
+      "features": "combined",
+      "parameter": "n_estimators",
+      "value": 40,
+      "settings": {
+        "n_estimators": 40,
+        "max_depth": 19,
+        "min_samples_leaf": 3,
+        "max_features": 0.3
+      }
+    },
+    "rf_max_depth_14": {
+      "model": "rf",
+      "features": "combined",
+      "parameter": "max_depth",
+      "value": 14,
+      "settings": {
+        "n_estimators": 72,
+        "max_depth": 14,
+        "min_samples_leaf": 3,
+        "max_features": 0.3
+      }
+    },
+    "rf_min_samples_leaf_6": {
+      "model": "rf",
+      "features": "combined",
+      "parameter": "min_samples_leaf",
+      "value": 6,
+      "settings": {
+        "n_estimators": 72,
+        "max_depth": 19,
+        "min_samples_leaf": 6,
+        "max_features": 0.3
+      }
+    },
+    "rf_max_features_0.4": {
+      "model": "rf",
+      "features": "combined",
+      "parameter": "max_features",
+      "value": 0.4,
+      "settings": {
+        "n_estimators": 72,
+        "max_depth": 19,
+        "min_samples_leaf": 3,
+        "max_features": 0.4
+      }
+    }
+  }
+}
