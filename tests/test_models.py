@@ -8,7 +8,7 @@ from src import models
 from src.data import feature_columns
 from src.evaluate import score, seasonal_naive
 from src.models import Design, LinearFit, NotConverged, historical_mean
-from src.run import choose
+from src.run import EXPORTED, choose, forecasts, table
 
 
 def make_frame(weeks=3, zones=(1, 2, 3), seed=0):
@@ -140,3 +140,19 @@ def test_choose_takes_the_lowest_mean_error_and_the_one_se_alpha():
     assert choice.loc["lasso", "alpha"] == 1e-3
     assert choice.loc["lasso", "alpha_1se"] == 1e-2      # 0.204 < 0.200 + se of 0.0058
     assert np.isnan(choice.loc["linear_regression", "alpha_1se"])
+
+
+def test_exported_forecasts_keep_the_rows_and_match_the_path_lasso():
+    df = make_frame()
+    train, evr = df[df.hour < "2023-03-20"], df[df.hour >= "2023-03-20"]
+    choice = pd.DataFrame({"model": ["lasso", "linear_regression", "lasso"],
+                           "feature_set": ["yellow_only", "yellow_only", "combined"],
+                           "count_transform": ["log1p", "log1p", "raw"],
+                           "alpha": [1e-3, np.nan, 1e-2]})
+    out = table(evr, forecasts(train, evr, choice, path=True), fold="fold1")
+    assert list(out.columns) == ["zone", "hour", "fold", "y", "pickups", *EXPORTED]
+    assert (out[EXPORTED].dtypes == np.float32).all() and out.y.dtype == np.float32
+    assert out[["zone", "hour"]].equals(evr[["zone", "hour"]].reset_index(drop=True))
+    assert not out[EXPORTED].isna().any().any()
+    single = forecasts(train, evr, choice, path=False)["lasso"]
+    assert np.allclose(out.lasso, single, atol=1e-4)
