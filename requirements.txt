@@ -1,4 +1,4 @@
-torch
+# For notebook 01 and optional GNN or MLP training, install requirements-gnn.txt instead.
 seaborn>=0.12
 geopandas
 networkx
