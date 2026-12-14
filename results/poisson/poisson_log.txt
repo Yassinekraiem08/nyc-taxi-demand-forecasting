@@ -1,0 +1,58 @@
+yellow_only alpha=0.0001 val month 7: 27s, MASE mean 1.0063, expected_log 0.9263, median 0.7315
+yellow_only alpha=0.0001 val month 8: 27s, MASE mean 1.0517, expected_log 0.9734, median 0.7770
+yellow_only alpha=0.0001 val month 9: 28s, MASE mean 0.7413, expected_log 0.6909, median 0.5674
+yellow_only alpha=0.0001 val month 10: 29s, MASE mean 0.9728, expected_log 0.9067, median 0.7279
+yellow_only alpha=0.0001 val month 11: 43s, MASE mean 0.9579, expected_log 0.8878, median 0.7127
+yellow_only alpha=0.01 val month 7: 19s, MASE mean 1.1118, expected_log 1.0133, median 0.7392
+yellow_only alpha=0.01 val month 8: 21s, MASE mean 1.1648, expected_log 1.0666, median 0.7850
+yellow_only alpha=0.01 val month 9: 22s, MASE mean 0.8004, expected_log 0.7395, median 0.5704
+yellow_only alpha=0.01 val month 10: 32s, MASE mean 1.0751, expected_log 0.9911, median 0.7398
+yellow_only alpha=0.01 val month 11: 29s, MASE mean 1.0533, expected_log 0.9658, median 0.7214
+
+yellow_only: 2024 test by borough
+               abs_err  base_err   MASE
+borough                                
+Bronx            0.170     0.226  0.749
+Brooklyn         0.297     0.363  0.818
+EWR              0.093     0.146  0.636
+Manhattan        0.236     0.323  0.732
+Queens           0.228     0.298  0.767
+Staten Island    0.006     0.011  0.540
+
+all_services alpha=0.0001 val month 7: 182s, MASE mean 0.9993, expected_log 0.9192, median 0.7235
+all_services alpha=0.0001 val month 8: 319s, MASE mean 1.0431, expected_log 0.9652, median 0.7691
+all_services alpha=0.0001 val month 9: 195s, MASE mean 0.7406, expected_log 0.6902, median 0.5665
+all_services alpha=0.0001 val month 10: 202s, MASE mean 0.9616, expected_log 0.8964, median 0.7235
+all_services alpha=0.0001 val month 11: 324s, MASE mean 0.9492, expected_log 0.8809, median 0.7109
+
+all_services: 2024 test by borough
+               abs_err  base_err   MASE
+borough                                
+Bronx            0.169     0.226  0.748
+Brooklyn         0.295     0.363  0.812
+EWR              0.093     0.146  0.641
+Manhattan        0.233     0.323  0.721
+Queens           0.227     0.298  0.762
+Staten Island    0.006     0.011  0.540
+
+    features  alpha forecast  cv_MASE    MAE   RMSE   MASE  train_s  predict_s  converged
+ yellow_only 0.0001   median   0.7033 0.2194 0.4100 0.7683       34        8.0       True
+all_services 0.0001   median   0.6987 0.2174 0.4075 0.7616      365       26.7       True
+     1956.28 real      1097.77 user       491.08 sys
+          5086855168  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+            69153955  page reclaims
+                4278  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+              339923  voluntary context switches
+            17193730  involuntary context switches
+      11319018605977  instructions retired
+       3129250023828  cycles elapsed
+         17976245440  peak memory footprint
