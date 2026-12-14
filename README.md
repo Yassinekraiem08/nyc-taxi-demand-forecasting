@@ -1,63 +1,62 @@
-# NYC Taxi Demand Forecasting
+# NYC taxi demand forecasting and vehicle repositioning
 
-The OverFitters
+Columbia University · IEOR 4525 · The OverFitters · December 2026
 
-Predict next-hour pickups by NYC taxi zone using historical trip records. Core scope: forecasting. Proposed extensions: vehicle repositioning (B) and simulation/visualization (C), subject to team agreement.
+[Final report (PDF)](https://nyc-taxi-jet.vercel.app/NYC-Taxi-Forecasting.pdf) · [Interactive results and simulator](https://nyc-taxi-jet.vercel.app/)
 
-## 2024 yellow taxi test
+At 8 a.m., how many yellow taxi pickups should we expect in each of New York City's 263 taxi zones by 9 a.m.? If we move empty cars based on that forecast, how many more rides can we serve, and how far do the cars have to travel?
 
-[Section 3 results and reproduction](docs/section3-final.md) cover 2,309,666 eligible zone-hours. XGBoost averaged 2.736 pickups of absolute error, 37.0% below the weekly baseline. It underpredicted busy hours by 2.254 pickups per zone on average.
+## Forecast accuracy
 
-For Section 5, read the four quarters together with `pd.read_parquet("results/final/demand_test")`. The [test forecasts](results/final/demand_test/) are in pickup counts. Use `zone` and `hour` to join yellow taxi rows with the [Section 2 log forecasts](results/predictions_test.parquet).
+We trained on 2023 trip records and tested on 2,309,666 zone-hours in 2024. **XGBoost missed by 2.736 pickups per zone-hour on average**, 37.0% less than repeating the same hour from the previous week. Its largest errors came when demand surged. During busy hours it underestimated pickups by 2.254 per zone on average.
 
-## 2023 validation
+| Selected forecasts | Mean absolute error in pickups | Full results |
+| --- | ---: | --- |
+| XGBoost | 2.736 | [Tree models and baselines](results/final/comparison.csv) |
+| Quantile XGBoost, median | 2.927 | [Quantiles and interval coverage](results/quantile/test_metrics.csv) |
+| Wide multilayer perceptron | 2.929 | [Neural models](results/gnn/test_metrics.csv) |
+| Random forest | 2.984 | [Tree models and baselines](results/final/comparison.csv) |
+| Weighted GraphSAGE | 3.002 | [Neural models](results/gnn/test_metrics.csv) |
+| Same hour last week | 4.344 | [Weekly baseline](results/final/comparison.csv) |
 
-The [updated tree study](docs/section3-study.md) covers both directions of cross-service prediction, one-parameter comparisons and the selected settings. The [initial tree experiments and reproduction steps](docs/section3.md) cover five chronological folds and 965,473 yellow taxi zone-hours. The [comparison](docs/section3-comparison.png) includes the four Section 2 forecasts and both trees.
+Page 6 of the report compares all 11 point forecasts. The order changes on the log scale. The quantile model's median had the lowest reported log MAE.
 
-For integration, [Section 3 forecasts](results/study/demand_validation.parquet) contain predicted **pickup counts**. [Section 2 forecasts](results/predictions_validation.parquet) contain **log1p** forecasts. Join on `zone`, `hour` and `fold` for yellow taxis.
+## What changed when we moved cars?
 
-## Team
+In [four simulated weeks](results/repositioning/ops_summary.csv), cars that stayed in their zones could serve 74.55% of recorded pickups. Under the same supply assumptions, XGBoost served 82.62% and GraphSAGE served 82.91%. GraphSAGE covered about 8,661 more rides than XGBoost but added 87,211 empty miles. At a penalty of five miles per missed ride, XGBoost cost less.
 
-- Yassine Kraiem (yk3214)
-- Yaser Albaker (ya2616)
-- Jeanne MacGregor (jm6290)
-- Stephen Igbinosa (si2350)
-- Derin Ercelebi (de2519)
+We used the previous hour's drop-offs as a proxy for available cars and reset supply each hour. The trip records capture completed pickups, so the simulation cannot measure requests that never became trips.
 
-## Setup
-Python 3.11 or newer.
+## Run the dashboard
+
+The saved forecasts are included. Use Python 3.11 and run these commands from the repository root. On macOS, if XGBoost cannot load `libomp.dylib`, install [OpenMP](https://formulae.brew.sh/formula/libomp) with `brew install libomp`.
+
 ```bash
-python3 -m venv .venv
+python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m pytest -q
 ```
 
-## Official data source
+Download [taxi_zones.zip](https://d37ci6vzurychx.cloudfront.net/misc/taxi_zones.zip) from the NYC Taxi and Limousine Commission and save it, still zipped, in `data/`. The dashboard uses that file for its map and distances. Without it, the dashboard falls back to borough estimates and the costs can differ from the report.
 
-The professor specifies [NYC TLC Trip Record Data](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) as the primary source. Use its published monthly Parquet files, data dictionaries and geographic resources.
+```bash
+export PANEL_DIR="$PWD/data"
+python -m streamlit run dashboard.py
+```
 
-Proposed pilot downloads (January 2023):
-- [Yellow taxi Parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2023-01.parquet)
-- [High-volume for-hire vehicle Parquet](https://d37ci6vzurychx.cloudfront.net/trip-data/fhvhv_tripdata_2023-01.parquet)
-- [Taxi zone lookup CSV](https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv)
-- [Taxi zone geometry archive](https://d37ci6vzurychx.cloudfront.net/misc/taxi_zones.zip)
+To check the main comparison, select the five-mile penalty and normal supply. The [dispatch notes](src/repositioning/README.md) explain the scenarios and how to rerun them.
 
-The TLC listing includes all months of 2023 and 2024 for both services. Pilot with yellow taxi, then expand to cross-service experiments. Record source URLs, months, schema, row counts and validation results when downloading. TLC does not guarantee accuracy or completeness; audit raw records. External weather must be obtained separately. The Section 3 checks cover January trip features and September yellow pickup counts.
+## Reproduce the analysis
 
-Keep raw and processed data in data/ locally; never commit datasets or credentials.
+The [results guide](results/README.md) identifies the saved tables, prediction units and join keys. The tests and saved-results view of the [neural notebook](notebooks/gnn/02_gnn_final_experiments.ipynb) run without the annual training panels. One integration test skips when those panels are absent.
 
-## Structure
-- src/: ingestion, features, models, evaluation and optional optimization
-- tests/: unit and leakage tests
-- configs/: experiment settings
-- notebooks/: exploration
-- results/: local outputs
+For retraining, follow the [data and setup instructions](data/README.md). We used five expanding validation windows from July through November 2023. The annual test kept the fitted models fixed and updated lagged features as each new hour became available. We excluded the skipped and repeated New York daylight-saving hours from scoring.
 
-## Research protocol
-Start with a proposed one-month yellow taxi pilot. Aggregate pickups by service, zone and hourly timestamp; include zero-count zone-hours, document DST handling and exclude invalid zones. Target: log(1 + next-hour pickups). Features: historical lags (1, 2, 3, 24, 168 hours), calendar, rolling and neighboring demand, available weather, completed drop-offs and trip duration. No future information. Compare historical mean, linear regression, Lasso, random forest and XGBoost. Use expanding 2023 training/validation folds and hold 2024 out for final testing; report MAE, RMSE, MASE, subgroup errors and resource scaling. Compare service-specific versus cross-service features. Document target scale, inverse transform and baseline definition. Proposed OR extension: minimize repositioning cost and unmet demand with justified supply scenarios; compare operational outcomes using actual demand. Simulation/dashboard is a stretch goal.
-
-## Collaboration
-[Notion project hub](https://app.notion.com/p/42d8c088d7808187bf50d98c5acd5ff2)
-
-Use feature branches and PRs into main; link the Notion task, request review and merge after checks pass. Project review is scheduled for December 14, 2026.
+| Team member | Work | Code and analysis |
+| --- | --- | --- |
+| Stephen Igbinosa | Built and corrected the hourly panels | [Panel inputs](data/README.md) and [data checks](docs/audits/) |
+| Yaser Albaker | Engineered features and compared historical, linear and Lasso forecasts | [Models](src/models.py) and [evaluation](src/run.py) |
+| Yassine Kraiem | Tuned the tree models, compared services and combined results across models | [Validation](docs/section3-study.md) and [annual test](docs/section3-final.md) |
+| Jeanne MacGregor | Compared graph-based forecasts with three multilayer perceptrons | [Neural experiments](notebooks/README.md) |
+| Derin Ercelebi | Estimated demand quantiles and built the dispatch model, simulator and dashboard | [Quantile regression](src/quantile.py) and [vehicle repositioning](src/repositioning/README.md) |
