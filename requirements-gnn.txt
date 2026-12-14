@@ -1,0 +1,3 @@
+# Notebook 01 and optional model training in notebook 02.
+-r requirements.txt
+torch
