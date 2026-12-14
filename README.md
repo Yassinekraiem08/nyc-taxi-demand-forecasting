@@ -19,7 +19,11 @@ We trained on 2023 trip records and tested on 2,309,666 zone-hours in 2024. **XG
 | Weighted GraphSAGE | 3.002 | [Neural models](results/gnn/test_metrics.csv) |
 | Same hour last week | 4.344 | [Weekly baseline](results/final/comparison.csv) |
 
-Page 6 of the report compares all 11 point forecasts. The order changes on the log scale. The quantile model's median had the lowest reported log MAE.
+Page 6 of the report compares 11 forecasts on the same zone-hours. The quantile model's median had the lowest reported log MAE in that table.
+
+### A separate Poisson comparison
+
+Stephen fit [Poisson regression](poisson.py) to pickup counts and scored the predicted median on the log scale. With yellow taxi history, the 2024 log MAE was 0.21935. Adding green, high-volume for-hire and total demand reduced it to 0.21744. That is 0.87% below yellow-only and 23.84% below the weekly baseline. [The Poisson results](results/poisson/README.md) use a different daylight-saving rule and contain no pickup-scale scores, so we report them separately.
 
 ## What changed when we moved cars?
 
@@ -51,11 +55,11 @@ To check the main comparison, select the five-mile penalty and normal supply. Th
 
 The [results guide](results/README.md) identifies the saved tables, prediction units and join keys. The tests and saved-results view of the [neural notebook](notebooks/gnn/02_gnn_final_experiments.ipynb) run without the annual training panels. One integration test skips when those panels are absent.
 
-For retraining, follow the [data and setup instructions](data/README.md). We used five expanding validation windows from July through November 2023. The annual test kept the fitted models fixed and updated lagged features as each new hour became available. We excluded the skipped and repeated New York daylight-saving hours from scoring.
+For retraining, follow the [data and setup instructions](data/README.md). We used five expanding validation windows from July through November 2023. The annual test kept the fitted models fixed and updated lagged features as each new hour became available. We excluded the skipped and repeated New York daylight-saving hours from the 11-model comparison.
 
 | Team member | Work | Code and analysis |
 | --- | --- | --- |
-| Stephen Igbinosa | Built and corrected the hourly panels | [Panel inputs](data/README.md) and [data checks](docs/audits/) |
+| Stephen Igbinosa | Built the hourly panels and evaluated Poisson regression | [Panel checks](docs/audits/) and [Poisson results](results/poisson/README.md) |
 | Yaser Albaker | Engineered features and compared historical, linear and Lasso forecasts | [Models](src/models.py) and [evaluation](src/run.py) |
 | Yassine Kraiem | Tuned the tree models, compared services and combined results across models | [Validation](docs/section3-study.md) and [annual test](docs/section3-final.md) |
 | Jeanne MacGregor | Compared graph-based forecasts with three multilayer perceptrons | [Neural experiments](notebooks/README.md) |

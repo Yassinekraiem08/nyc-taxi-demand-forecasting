@@ -35,6 +35,10 @@ python -m src.run predict
 
 The commands select settings on 2023, score the annual test and write zone-hour predictions. The separate `monthly` command refits before each month and is a sensitivity analysis.
 
+### Poisson regression
+
+[Stephen's original script](../poisson.py) reads the prepared panels from `data/output/` relative to the working directory. Follow the [Poisson instructions](../results/poisson/README.md) to point it to the same inputs without duplicating them.
+
 ### Trees, networks and fleet decisions
 
 - The [initial tree study](../docs/section3.md#reproduction) compares models and training budgets. The [follow-up study](../docs/section3-study.md#reproduction) varies inputs and hyperparameters. The [annual run](../docs/section3-final.md#reproduction) uses the frozen settings.

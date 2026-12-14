@@ -4,6 +4,8 @@ For the 2024 comparison on page 6 of the [report](https://nyc-taxi-jet.vercel.ap
 
 The headline metric is mean absolute error in pickups per zone-hour. The columns called MASE here divide MAE by the weekly baseline's MAE on the same evaluation rows. The report labels this ratio **relative MAE** to distinguish it from scaling by training-period errors.
 
+The [Poisson comparison](poisson/README.md) scores log forecasts on the full panel, including the two daylight-saving hours. Its ratios use its own weekly log error. No zone-level Poisson predictions were saved for the dispatch experiment.
+
 ## Which table answers which question?
 
 | Question | Files |
