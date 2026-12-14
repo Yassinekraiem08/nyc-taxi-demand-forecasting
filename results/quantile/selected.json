@@ -1,0 +1,21 @@
+{
+  "candidate": "lr_0.15",
+  "learning_rate": 0.15,
+  "rule": "lowest mean pinball loss (log scale) over the 5 folds",
+  "quantiles": [
+    0.1,
+    0.5,
+    0.9
+  ],
+  "features": "yellow_fhvhv",
+  "train_rows": 300000,
+  "settings": {
+    "n_estimators": 260,
+    "max_depth": 8,
+    "min_child_weight": 25,
+    "subsample": 0.9,
+    "colsample_bytree": 0.75,
+    "reg_alpha": 0.05,
+    "reg_lambda": 5
+  }
+}

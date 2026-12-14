@@ -8,3 +8,6 @@ duckdb
 scipy
 pytest
 ruff
+pyshp
+streamlit
+plotly
