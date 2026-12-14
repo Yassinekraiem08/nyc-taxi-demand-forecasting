@@ -3,6 +3,7 @@
 # The zone shapes come from TLC's taxi_zones.zip. Its coordinates are in feet
 # (NY State Plane), so feet / 5280 = miles, no map projection needed.
 
+import os
 import zipfile
 from pathlib import Path
 
@@ -10,6 +11,11 @@ import numpy as np
 import pandas as pd
 
 N_ZONES = 263
+
+# ONE place that says where taxi_zones.zip is, so run.py (saved results) and dashboard.py
+# always use the same distances. default = repo root, or set PANEL_DIR
+REPO = Path(__file__).resolve().parents[2]
+ZONES_ZIP = Path(os.environ.get("PANEL_DIR", REPO)) / "taxi_zones.zip"
 
 
 def zone_centers(zip_path):
@@ -49,7 +55,7 @@ def borough_fallback(zone_borough):
     return c
 
 
-def cost_matrix(zone_borough, zip_path=None):
+def cost_matrix(zone_borough, zip_path=ZONES_ZIP):
     # returns (263 x 263 miles table, a note saying which version we used)
     # row = zone the car leaves from, column = zone it goes to
     if zip_path and Path(zip_path).is_file():

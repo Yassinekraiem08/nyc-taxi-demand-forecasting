@@ -2,7 +2,6 @@
 # you pick an hour, a forecast model, rho and how many cars are out. the page solves the LP
 # for that hour right there, then shows what the plan does with the REAL demand.
 
-import os
 from pathlib import Path
 
 import numpy as np
@@ -11,12 +10,12 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src.repositioning.costs import cost_matrix, zone_centers
+from src.repositioning.costs import ZONES_ZIP, cost_matrix, zone_centers
 from src.repositioning.lp import operational_score, solve_hour
 
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "results" / "repositioning"
-ZIP = Path(os.environ.get("PANEL_DIR", HERE)) / "taxi_zones.zip"
+ZIP = ZONES_ZIP  # same zip as run.py, so the live plan and the saved results use the same distances
 
 st.set_page_config(page_title="NYC taxi repositioning", layout="wide")
 
@@ -42,6 +41,12 @@ models = [c[5:] for c in fc.columns if c.startswith("pred_")]
 st.title("NYC yellow taxi: where should empty cars go next hour?")
 st.caption(f"Travel cost: {cost_note}. Supply = drop-offs in the last hour. "
            "Demand = each model's forecast. Plans are judged with the real pickups.")
+# the saved results remember which distances they were made with. if that's not what the
+# page is using now, say so instead of mixing them
+saved_note = summary.cost_source.iloc[0] if summary is not None and "cost_source" in summary else None
+if saved_note is not None and saved_note != cost_note:
+    st.warning(f"Saved results below used '{saved_note}' but this page uses '{cost_note}'. "
+               "Re-run  python -m src.repositioning.run evaluate  so they match.")
 
 # ---- the controls on the left ----
 with st.sidebar:

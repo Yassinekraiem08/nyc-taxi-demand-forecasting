@@ -2,7 +2,8 @@
 #   python -m src.repositioning.run forecasts  -> gather every model's forecasts for the test hours
 #   python -m src.repositioning.run evaluate   -> solve the LP for every hour x model x scenario
 #   python -m src.repositioning.run plots      -> charts + summary table for the report
-# PANEL_DIR = folder with panel_2024-01_2024-12.parquet (and taxi_zones.zip for real distances)
+# PANEL_DIR = folder with panel_2024-01_2024-12.parquet (and taxi_zones.zip for real distances,
+# see costs.ZONES_ZIP - the dashboard reads the same path)
 
 import os
 import sys
@@ -13,11 +14,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .costs import cost_matrix
+from .costs import ZONES_ZIP, cost_matrix
 from .forecasts import (
     load_extra_models,
     make_forecasts,
-    make_placeholders,
     read,
     team_forecasts,
 )
@@ -53,8 +53,7 @@ def forecasts():
     hours = test_hours()
     test = read(PANEL_DIR / "panel_2024-01_2024-12.parquet", hours)
     fc = make_forecasts(test, team_forecasts(hours))
-    make_placeholders(fc, EXTRA_DIR)  # only writes a placeholder if there's no real file
-    fc = load_extra_models(fc, EXTRA_DIR)
+    fc = load_extra_models(fc, EXTRA_DIR)  # GNN only shows up once Jeanne's real file is there
     fc.to_parquet(RESULTS / "forecasts.parquet", index=False)
     print(f"forecasts for {fc.hour.nunique()} hours x {fc.zone.nunique()} zones "
           f"in {time.time() - t:.0f}s")
@@ -90,7 +89,7 @@ def one_hour(args):
 def evaluate():
     fc = pd.read_parquet(RESULTS / "forecasts.parquet")
     boroughs = fc.drop_duplicates("zone").set_index("zone").borough.astype(str)
-    cost, how = cost_matrix(boroughs, PANEL_DIR / "taxi_zones.zip")
+    cost, how = cost_matrix(boroughs, ZONES_ZIP)  # same zip + same function as the dashboard
     print("cost =", how)
     models = models_in(fc)
 
@@ -115,6 +114,7 @@ def summarize(out):
               empty_miles=("empty_miles", "sum"), total_cost=("total_cost", "sum"))
          .reset_index())
     s["service_rate"] = 1 - s.unmet / s.rides
+    s["cost_source"] = out.cost_source.iloc[0]  # so the dashboard can check it uses the same distances
     s.to_csv(RESULTS / "ops_summary.csv", index=False)
     print(s.round(3).to_string(index=False))
 
@@ -132,12 +132,9 @@ def plots():
 
     # chart 1 - the main question: smaller forecast error -> fewer unmet rides?
     pts = main[main.model != "do_nothing"]
-    ph = pts.model.str.endswith("PLACEHOLDER")
     nothing = main[main.model == "do_nothing"].unmet.iloc[0]
     fig, ax = plt.subplots(figsize=(7.5, 4.8))
-    ax.scatter(pts.mae_log[~ph], pts.unmet[~ph] / 1000, color="#2f6fb0", zorder=3)
-    ax.scatter(pts.mae_log[ph], pts.unmet[ph] / 1000, facecolors="none", edgecolors="#c0392b",
-               zorder=3, label="PLACEHOLDER (copy of lasso, not a real result)")
+    ax.scatter(pts.mae_log, pts.unmet / 1000, color="#2f6fb0", zorder=3)
     for r in pts.itertuples():
         ax.annotate(r.model, (r.mae_log, r.unmet / 1000), xytext=(5, 4),
                     textcoords="offset points", fontsize=7)
@@ -147,8 +144,6 @@ def plots():
     ax.set(xlabel="forecast error: MAE of log(1 + pickups)",
            ylabel="unmet rides with REAL demand (thousands)",
            title="Better forecasts -> fewer unmet rides? (rho = 5 miles, normal supply)")
-    if ph.any():
-        ax.legend(fontsize=7, loc="upper left")
     fig.tight_layout()
     fig.savefig(RESULTS / "plots" / "accuracy_vs_unmet.png", dpi=150)
     plt.close(fig)

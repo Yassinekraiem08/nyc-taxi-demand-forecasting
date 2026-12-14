@@ -10,8 +10,7 @@
 #   quantile_q50, quantile_q90 -> my quantile model (results/quantile/), median and high guess
 #   noisy_0.25/0.5/1.0 -> real pickups + random error I add on purpose. it's an "accuracy
 #                       ladder": same everything, only the error size changes
-#   gnn_PLACEHOLDER  -> slot for Section 4 until Jeanne's forecasts are in. it's a COPY of
-#                       lasso, so never report its numbers
+#   gnn              -> only once Jeanne's file is in results/repositioning/extra_models/gnn.parquet
 
 from pathlib import Path
 
@@ -83,28 +82,16 @@ def make_forecasts(test, team, noise_levels=(0.25, 0.5, 1.0), seed=0):
     return out
 
 
-def make_placeholders(frame, folder, models=("gnn",)):
-    # write a fake forecast file for models that don't exist yet, so the charts and the
-    # dashboard already have a slot for them. it's a copy of lasso + a "placeholder" column.
-    # when the real file shows up with the same name, it just replaces this one.
-    folder = Path(folder)
-    folder.mkdir(parents=True, exist_ok=True)
-    pred = np.log1p(frame["pred_lasso"].to_numpy(np.float64))
-    for m in models:
-        f = folder / f"{m}.parquet"
-        if not f.is_file():
-            pd.DataFrame({"zone": frame.zone, "hour": frame.hour, "pred": pred,
-                          "placeholder": True}).to_parquet(f, index=False)
-
-
 def load_extra_models(frame, folder):
     # any other model (e.g. Section 4's GNN): drop <model>.parquet in `folder` with columns
     # zone, hour, pred (= predicted log(1 + pickups) for 2024) and it shows up everywhere
     y = np.log1p(frame.pickups_yellow.to_numpy(np.float64))
     for f in sorted(Path(folder).glob("*.parquet")):
         p = pd.read_parquet(f)
-        # placeholders get "_PLACEHOLDER" in their name so nobody mistakes them for results
-        m = f.stem + ("_PLACEHOLDER" if "placeholder" in p.columns else "")
+        if "placeholder" in p.columns:  # old fake file, not real predictions -> skip it
+            print("skipping", f.name, "(placeholder)")
+            continue
+        m = f.stem
         p = p[["zone", "hour", "pred"]].rename(columns={"pred": "_p"})
         frame = frame.merge(p, on=["zone", "hour"], how="left")
         if frame["_p"].isna().any():
