@@ -1,4 +1,4 @@
-# Section 5 - the repositioning LP (the one from the project brief), solved for one hour.
+# Section 5 - the repositioning LP
 #
 # min   sum over i,z of c[i,z] * x[i,z]  +  rho * sum over z of u[z]
 # s.t.  sum over z of x[i,z]        <= s[i]   for every zone i  (can't send more cars than i has)
