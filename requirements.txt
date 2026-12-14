@@ -8,3 +8,9 @@ duckdb
 scipy
 pytest
 ruff
+torch
+seaborn>=0.12
+geopandas
+networkx
+joblib
+ipython
