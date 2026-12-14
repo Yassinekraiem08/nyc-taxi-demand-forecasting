@@ -7,7 +7,6 @@ import pandas as pd
 
 from poisson import FORECASTS, point, scores
 
-
 RESULTS = Path(__file__).resolve().parents[1] / "results" / "poisson"
 
 
